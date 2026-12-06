@@ -9,5 +9,5 @@ export namespace gpp
 	constexpr std::string_view PROMPTVERSION = "3.0.3";
 	constexpr std::string_view DICTVERSION = "1.0.4";
 	constexpr std::string_view QTVERSION = "6.12.0";
-	constexpr std::string_view ICUVERSION = "7.8.0";
+	constexpr std::string_view ICUVERSION = "7.9.0";
 }

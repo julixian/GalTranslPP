@@ -70,6 +70,7 @@ protected:
     int m_apiTimeOutMs{};
     bool m_keepPreviousOtherInfo{};
     bool m_checkQuota{};
+    bool m_skipApiCheck{};
     bool m_smartRetry{};
     bool m_smartRetryImageInput{};
     std::string m_smartRetryImageFont;

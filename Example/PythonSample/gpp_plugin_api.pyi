@@ -336,6 +336,7 @@ class NormalJsonTranslator(ITranslator):
     m_saveCacheInterval: int
     m_apiTimeOutMs: int
     m_checkQuota: bool
+    m_skipApiCheck: bool
     m_smartRetry: bool
     m_retransAllWhenFail: bool
     m_usePreDictInName: bool

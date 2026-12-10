@@ -1036,6 +1036,7 @@ void LuaManager::registerCustomTypes(const std::shared_ptr<LuaStateInstance>& lu
 		"m_saveCacheInterval", &NormalJsonTranslator::m_saveCacheInterval,
 		"m_apiTimeOutMs", &NormalJsonTranslator::m_apiTimeOutMs,
 		"m_checkQuota", &NormalJsonTranslator::m_checkQuota,
+		"m_skipApiCheck", &NormalJsonTranslator::m_skipApiCheck,
 		"m_smartRetry", &NormalJsonTranslator::m_smartRetry,
 		"m_smartRetryImageInput", &NormalJsonTranslator::m_smartRetryImageInput,
 		"m_smartRetryImageFont", &NormalJsonTranslator::m_smartRetryImageFont,

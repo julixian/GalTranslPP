@@ -1,0 +1,29 @@
+# AgyFilePlugin 独立模型配置（可随整个 AgyAgent 文件夹复制到各项目目录独立使用）
+# 说明：
+# - 并发数直接沿用工程 Config.toml 的 common.threadsNum
+# - 单轮超时直接沿用工程 Config.toml 的 backend.apiTimeout
+# - Agent / 普通批次模式自动跟随工程 Config.toml 的 common.agent.enabled
+# - 模型完全由本文件独立指定，不读取 Config.toml 中的 API 配置
+
+# `agy models` 可用模型示例：
+#   gemini-4-carbon-low / gemini-4-carbon-medium / gemini-4-carbon-high
+#   gemini-4-neon-low / gemini-4-neon-medium / gemini-4-neon-high / gemini-4-neon-xhigh
+#   gemini-4-hydrogen-low / gemini-4-hydrogen-medium / gemini-4-hydrogen-high / gemini-4-hydrogen-xhigh
+#   claude-sonnet-5-5-low / claude-sonnet-5-5-medium / claude-sonnet-5-5-high
+#   claude-opus-5-5-low / claude-opus-5-5-medium / claude-opus-5-5-high
+model = "gemini-4-carbon-medium"
+
+# 可选：传递给 `agy --effort` 的额外推理强度覆盖（"" 表示不传，直接按上方 model 后缀决定）
+# 可选值："" | "none" | "low" | "medium" | "high" | "xhigh" | "max"
+effort = ""
+
+# 主动上下文压缩阈值（单位：token，按单步真实上下文 input_tokens + cache_read_tokens 判定）
+# - 0：关闭插件侧主动压缩，完全交由 Antigravity 原生自动压缩管理
+# - >0（例如 250000）：当某条持久 Worker 真实上下文达到该阈值后，在本批提交完成时
+#   向同一会话发送官方 `/compact` 触发原生 checkpoint 压缩
+compactThresholdTokens = 250000
+
+# 仅在工程 Config.toml 关闭 Agent 模式（common.agent.enabled = false，即普通批次模式）时生效：
+# - "tool"：挂载极简 1 工具 MCP（仅 submit_translations），译文走结构化工具调用提交
+# - "text"：零 MCP 纯文本直出（每批固定 1 次请求，极省 token，按 JSONL/TSV 解析）
+batchOutputMode = "tool"

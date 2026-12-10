@@ -200,7 +200,7 @@ void NormalJsonTranslator::normalJsonInit()
         // 这些模式需要初始化 Api 池和提示词。
         if (m_transEngine != TransEngine::Rebuild && m_transEngine != TransEngine::ShowNormal) {
             m_apiStrategy = tomlkit::findOr(configData, "backend", "apiStrategy", "random");
-            if (m_apiStrategy != "random" && m_apiStrategy != "fallback") {
+            if (!m_skipApiCheck && m_apiStrategy != "random" && m_apiStrategy != "fallback") {
                 throw std::invalid_argument(gppTr(
                     "NormalJsonTranslator.normalJsonInit",
                     "apiStrategy 必须为 random 或 fallback")
@@ -209,21 +209,26 @@ void NormalJsonTranslator::normalJsonInit()
             int apiTimeOutSecond = tomlkit::findOr(configData, "backend", "apiTimeout", 300);
             m_apiTimeOutMs = apiTimeOutSecond * 1000;
 
-            std::vector<TranslationApi> apis;
-            for (auto& entry : readProjectApis(configData, m_transEngine, m_agentEnabled,
-                [&](const std::string& message) { m_logger->warn(message); }))
-            {
-                apis.insert_range(apis.end(), std::move(entry.tokens));
-            }
-            if (apis.empty()) {
-                throw std::invalid_argument(gppTr(
-                    "NormalJsonTranslator.normalJsonInit",
-                    "找不到可用的 Api key")
-                    .toStdString());
+            if (m_skipApiCheck) {
+                m_apiPool = std::make_unique<ApiPool>(m_logger);
             }
             else {
-                m_apiPool = std::make_unique<ApiPool>(m_logger);
-                m_apiPool->loadApis(std::move(apis));
+                std::vector<TranslationApi> apis;
+                for (auto& entry : readProjectApis(configData, m_transEngine, m_agentEnabled,
+                    [&](const std::string& message) { m_logger->warn(message); }))
+                {
+                    apis.insert_range(apis.end(), std::move(entry.tokens));
+                }
+                if (apis.empty()) {
+                    throw std::invalid_argument(gppTr(
+                        "NormalJsonTranslator.normalJsonInit",
+                        "找不到可用的 Api key")
+                        .toStdString());
+                }
+                else {
+                    m_apiPool = std::make_unique<ApiPool>(m_logger);
+                    m_apiPool->loadApis(std::move(apis));
+                }
             }
 
             auto prompts = readProjectPrompts(m_projectDir, m_transEngine, m_agentEnabled);

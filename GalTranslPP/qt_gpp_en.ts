@@ -462,35 +462,35 @@
 <context>
     <name>LuaManager.registerCustomTypes</name>
     <message>
-        <location filename="LuaManager.cpp" line="1283"/>
-        <location filename="LuaManager.cpp" line="1295"/>
-        <location filename="LuaManager.cpp" line="1309"/>
-        <location filename="LuaManager.cpp" line="1324"/>
+        <location filename="LuaManager.cpp" line="1284"/>
+        <location filename="LuaManager.cpp" line="1296"/>
+        <location filename="LuaManager.cpp" line="1310"/>
+        <location filename="LuaManager.cpp" line="1325"/>
         <source>[%1] 未设置 %2</source>
         <translation>[%1] %2 is not set</translation>
     </message>
     <message>
-        <location filename="LuaManager.cpp" line="1300"/>
+        <location filename="LuaManager.cpp" line="1301"/>
         <source>[%1] 已配置 MeCab 分词器，首次使用时加载</source>
         <translation>[%1] configured MeCab tokenizer; it will load on first use</translation>
     </message>
     <message>
-        <location filename="LuaManager.cpp" line="1314"/>
+        <location filename="LuaManager.cpp" line="1315"/>
         <source>[%1] 已配置 spaCy 分词器，首次使用时加载</source>
         <translation>[%1] configured spaCy tokenizer; it will load on first use</translation>
     </message>
     <message>
-        <location filename="LuaManager.cpp" line="1329"/>
+        <location filename="LuaManager.cpp" line="1330"/>
         <source>[%1] 已配置 Stanza 分词器，首次使用时加载</source>
         <translation>[%1] configured Stanza tokenizer; it will load on first use</translation>
     </message>
     <message>
-        <location filename="LuaManager.cpp" line="1336"/>
+        <location filename="LuaManager.cpp" line="1337"/>
         <source>[%1] 已配置 pkuseg 分词器，首次使用时加载</source>
         <translation>[%1] configured pkuseg tokenizer; it will load on first use</translation>
     </message>
     <message>
-        <location filename="LuaManager.cpp" line="1343"/>
+        <location filename="LuaManager.cpp" line="1344"/>
         <source>[%1] 中注册了无效的 tokenizerBackend: %2</source>
         <translation>[%1] registered invalid tokenizerBackend: %2</translation>
     </message>
@@ -981,7 +981,7 @@ Problem overview:
         <translation>backend.apis[%1] modelName is empty and TransEngine is not Sakura; ignored</translation>
     </message>
     <message>
-        <location filename="NormalJsonTranslator.Core.cpp" line="219"/>
+        <location filename="NormalJsonTranslator.Core.cpp" line="223"/>
         <source>找不到可用的 Api key</source>
         <translation>No available Api key found</translation>
     </message>
@@ -1001,47 +1001,47 @@ Problem overview:
         <translation>Internal error: unknown TransEngine</translation>
     </message>
     <message>
-        <location filename="NormalJsonTranslator.Core.cpp" line="256"/>
+        <location filename="NormalJsonTranslator.Core.cpp" line="261"/>
         <source>已配置 MeCab 分词器，首次使用时加载</source>
         <translation>MeCab tokenizer configured; it will load on first use</translation>
     </message>
     <message>
-        <location filename="NormalJsonTranslator.Core.cpp" line="265"/>
+        <location filename="NormalJsonTranslator.Core.cpp" line="270"/>
         <source>已配置 spaCy 分词器，首次使用时加载</source>
         <translation>spaCy tokenizer configured; it will load on first use</translation>
     </message>
     <message>
-        <location filename="NormalJsonTranslator.Core.cpp" line="274"/>
+        <location filename="NormalJsonTranslator.Core.cpp" line="279"/>
         <source>已配置 Stanza 分词器，首次使用时加载</source>
         <translation>Stanza tokenizer configured; it will load on first use</translation>
     </message>
     <message>
-        <location filename="NormalJsonTranslator.Core.cpp" line="282"/>
+        <location filename="NormalJsonTranslator.Core.cpp" line="287"/>
         <source>无效的 tokenizerBackend: %1</source>
         <translation>Invalid tokenizerBackend: %1</translation>
     </message>
     <message>
-        <location filename="NormalJsonTranslator.Core.cpp" line="366"/>
+        <location filename="NormalJsonTranslator.Core.cpp" line="371"/>
         <source>retranslKeys 正则表达式 `%1` 编译失败</source>
         <translation>retranslKeys regex `%1` compile failed</translation>
     </message>
     <message>
-        <location filename="NormalJsonTranslator.Core.cpp" line="384"/>
+        <location filename="NormalJsonTranslator.Core.cpp" line="389"/>
         <source>retranslKeys 的元素必须是字符串、表或表数组</source>
         <translation>retranslKeys items must be string/table/table array</translation>
     </message>
     <message>
-        <location filename="NormalJsonTranslator.Core.cpp" line="404"/>
+        <location filename="NormalJsonTranslator.Core.cpp" line="409"/>
         <source>skipProblems 的内联表数组第一个元素必须是字符串</source>
         <translation>First item in skipProblems inline table array must be string</translation>
     </message>
     <message>
-        <location filename="NormalJsonTranslator.Core.cpp" line="420"/>
+        <location filename="NormalJsonTranslator.Core.cpp" line="425"/>
         <source>skipProblems 的元素必须是字符串或表数组</source>
         <translation>skipProblems items must be string or table array</translation>
     </message>
     <message>
-        <location filename="NormalJsonTranslator.Core.cpp" line="431"/>
+        <location filename="NormalJsonTranslator.Core.cpp" line="436"/>
         <source>项目配置文件解析失败: %1</source>
         <translation>Project config parse failed: %1</translation>
     </message>
@@ -1057,13 +1057,13 @@ Problem overview:
 <context>
     <name>NormalJsonTranslator.postProcess</name>
     <message>
-        <location filename="NormalJsonTranslator.Core.cpp" line="443"/>
-        <location filename="NormalJsonTranslator.Core.cpp" line="544"/>
+        <location filename="NormalJsonTranslator.Core.cpp" line="448"/>
+        <location filename="NormalJsonTranslator.Core.cpp" line="549"/>
         <source>翻译失败</source>
         <translation>Translation failed</translation>
     </message>
     <message>
-        <location filename="NormalJsonTranslator.Core.cpp" line="554"/>
+        <location filename="NormalJsonTranslator.Core.cpp" line="559"/>
         <source>错误的 GPPCProblem 格式</source>
         <translation>Bad GPPCProblem format</translation>
     </message>

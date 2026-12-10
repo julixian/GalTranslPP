@@ -94,20 +94,20 @@ json pythonToJson(const py::handle& value, absl::btree_set<const PyObject*>& ref
         return value.cast<std::string>();
     }
     if (py::isinstance<py::tuple>(value) || py::isinstance<py::list>(value)) {
-        const auto [referenceIt, inserted] = references.emplace(value.ptr());
-        if (!inserted) {
+        const PyObject* const ptr = value.ptr();
+        if (!references.emplace(ptr).second) {
             throw std::runtime_error("Circular reference detected while converting Python value to JSON");
         }
         json result = json::array();
         for (const py::handle item : value) {
             result.push_back(pythonToJson(item, references));
         }
-        references.erase(referenceIt);
+        references.erase(ptr);
         return result;
     }
     if (py::isinstance<py::dict>(value)) {
-        const auto [referenceIt, inserted] = references.emplace(value.ptr());
-        if (!inserted) {
+        const PyObject* const ptr = value.ptr();
+        if (!references.emplace(ptr).second) {
             throw std::runtime_error("Circular reference detected while converting Python value to JSON");
         }
         const py::dict dictionary = py::reinterpret_borrow<py::dict>(value);
@@ -115,7 +115,7 @@ json pythonToJson(const py::handle& value, absl::btree_set<const PyObject*>& ref
         for (const auto& [key, item] : dictionary) {
             result[py::str(key).cast<std::string>()] = pythonToJson(item, references);
         }
-        references.erase(referenceIt);
+        references.erase(ptr);
         return result;
     }
     throw std::runtime_error("Unsupported Python value while converting to JSON: "
@@ -1109,6 +1109,7 @@ void PythonMainInterpreterManager::bindGppPluginApi(py::module_& m)
         .def_readwrite("m_saveCacheInterval", &NormalJsonTranslator::m_saveCacheInterval)
         .def_readwrite("m_apiTimeOutMs", &NormalJsonTranslator::m_apiTimeOutMs)
         .def_readwrite("m_checkQuota", &NormalJsonTranslator::m_checkQuota)
+        .def_readwrite("m_skipApiCheck", &NormalJsonTranslator::m_skipApiCheck)
         .def_readwrite("m_smartRetry", &NormalJsonTranslator::m_smartRetry)
         .def_readwrite("m_smartRetryImageInput", &NormalJsonTranslator::m_smartRetryImageInput)
         .def_readwrite("m_smartRetryImageFont", &NormalJsonTranslator::m_smartRetryImageFont)

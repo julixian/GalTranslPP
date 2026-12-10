@@ -85,17 +85,30 @@ def prepareTools():
     return mcpp, qt, pythonRoot
 
 
+def resolveVcpkgBaseline():
+    manifest = json.loads((kScriptRoot / "vcpkg.json").read_text(encoding="utf-8"))
+    return manifest.get("builtin-baseline") or kConfig["tools"]["vcpkg"]
+
+
 def prepareDependencies(qt):
     vcpkg = kToolsDir / "vcpkg"
+    vcpkgCommit = resolveVcpkgBaseline()
     if not (vcpkg / ".git").exists():
         run(["git", "clone", "https://github.com/microsoft/vcpkg.git", vcpkg])
-    run(["git", "checkout", kConfig["tools"]["vcpkg"]], cwd=vcpkg)
-    if not (vcpkg / "vcpkg").exists():
+    if subprocess.run(["git", "cat-file", "-e", f"{vcpkgCommit}^{{commit}}"], cwd=vcpkg, check=False).returncode != 0:
+        run(["git", "fetch", "origin"], cwd=vcpkg)
+    prevHead = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=vcpkg, capture_output=True, text=True, check=False
+    ).stdout.strip()
+    run(["git", "checkout", vcpkgCommit], cwd=vcpkg)
+    if not (vcpkg / "vcpkg").exists() or prevHead != vcpkgCommit:
         run(["bash", "bootstrap-vcpkg.sh", "-disableMetrics"], cwd=vcpkg)
     triplet = "gpp-arm64-osx-release"
     # 上游 port 的 arm 限制也挡住了原生 Apple Silicon；仅在本次 macOS 构建中验证它。
     overlay = kToolsDir / "macos-ports/opencc"
-    shutil.copytree(vcpkg / "ports/opencc", overlay, dirs_exist_ok=True)
+    if overlay.exists():
+        shutil.rmtree(overlay)
+    shutil.copytree(vcpkg / "ports/opencc", overlay)
     metadata = overlay / "vcpkg.json"
     port = json.loads(metadata.read_text(encoding="utf-8"))
     port["supports"] = "!uwp & (!arm | osx)"

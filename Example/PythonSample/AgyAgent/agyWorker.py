@@ -190,6 +190,8 @@ class PersistentAgyWorker:
             try:
                 for rawLine in stdoutPipe:
                     self.lineQueue.put(rawLine)
+            except (OSError, ValueError):
+                pass
             finally:
                 self.lineQueue.put(None)
 
@@ -199,7 +201,7 @@ class PersistentAgyWorker:
                     text = rawLine.decode("utf-8", errors="replace").strip()
                     if text:
                         self.stderrLines.append(text)
-            except OSError:
+            except (OSError, ValueError):
                 pass
 
         self.readerThread = threading.Thread(
@@ -232,6 +234,7 @@ class PersistentAgyWorker:
         writer.join(timeout=min(15.0, max(3.0, timeoutSec)))
         if writer.is_alive():
             self.close()
+            writer.join(timeout=2.0)
             raise TimeoutError(f"[Worker {self.workerId}] 写入 agy stdin 管道阻塞超时，已强制重启进程")
         if writeError:
             self.close()
@@ -335,24 +338,43 @@ class PersistentAgyWorker:
         return int(usage.get("_checkpoint_summary_tokens", self.lastTurnDeltaUsage.get("output_tokens", 0)))
 
     def close(self) -> None:
-        if self.proc is None:
-            return
         proc = self.proc
+        readerThread = self.readerThread
+        stderrThread = self.stderrThread
         self.proc = None
-        try:
-            if proc.stdin is not None and not proc.stdin.closed:
-                proc.stdin.close()
-            proc.wait(timeout=3.0)
-        except Exception:
-            if proc.pid is not None:
-                subprocess.run(
-                    ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
-                    check=False,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-                )
+        self.readerThread = None
+        self.stderrThread = None
+
+        if proc is not None:
             try:
-                proc.kill()
+                if proc.stdin is not None and not proc.stdin.closed:
+                    proc.stdin.close()
+                proc.wait(timeout=3.0)
             except Exception:
-                pass
+                if proc.pid is not None:
+                    subprocess.run(
+                        ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                        check=False,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                    )
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
+                try:
+                    proc.wait(timeout=2.0)
+                except Exception:
+                    pass
+            for pipe in (proc.stdout, proc.stderr):
+                if pipe is not None:
+                    try:
+                        pipe.close()
+                    except Exception:
+                        pass
+
+        curThread = threading.current_thread()
+        for workerThread in (readerThread, stderrThread):
+            if workerThread is not None and workerThread is not curThread and workerThread.is_alive():
+                workerThread.join(timeout=3.0)

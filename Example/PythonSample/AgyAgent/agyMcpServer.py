@@ -235,6 +235,9 @@ class LocalHttpMcpServer:
         self.listenSock: socket.socket | None = None
         self.stopEvent = threading.Event()
         self.acceptThread: threading.Thread | None = None
+        self.connLock = threading.Lock()
+        self.activeConns: set[socket.socket] = set()
+        self.clientThreads: set[threading.Thread] = set()
 
     @property
     def url(self) -> str:
@@ -316,13 +319,21 @@ class LocalHttpMcpServer:
         conn.sendall("\r\n".join(headerLines).encode("iso-8859-1") + bodyBytes)
 
     def serveConnection(self, conn: socket.socket) -> None:
+        rfile = None
         try:
-            conn.settimeout(30.0)
+            conn.settimeout(0.5)
             rfile = conn.makefile("rb")
+            idleDeadline = time.monotonic() + 30.0
             while not self.stopEvent.is_set():
-                reqLineBytes = rfile.readline()
+                try:
+                    reqLineBytes = rfile.readline()
+                except socket.timeout:
+                    if time.monotonic() >= idleDeadline:
+                        break
+                    continue
                 if not reqLineBytes:
                     break
+                idleDeadline = time.monotonic() + 30.0
                 reqLine = reqLineBytes.decode("iso-8859-1").strip()
                 if not reqLine:
                     continue
@@ -333,8 +344,14 @@ class LocalHttpMcpServer:
                 method, path = parts[0].upper(), parts[1]
 
                 headers: dict[str, str] = {}
-                while True:
-                    hdrLine = rfile.readline()
+                while not self.stopEvent.is_set():
+                    try:
+                        hdrLine = rfile.readline()
+                    except socket.timeout:
+                        if time.monotonic() >= idleDeadline:
+                            hdrLine = b""
+                            break
+                        continue
                     if not hdrLine or hdrLine in (b"\r\n", b"\n"):
                         break
                     decoded = hdrLine.decode("iso-8859-1").strip()
@@ -342,8 +359,24 @@ class LocalHttpMcpServer:
                         k, v = decoded.split(":", 1)
                         headers[k.strip().lower()] = v.strip()
 
+                if self.stopEvent.is_set():
+                    break
+
                 contentLen = int(headers.get("content-length", "0") or "0")
-                bodyBytes = rfile.read(contentLen) if contentLen > 0 else b""
+                bodyChunks = bytearray()
+                while len(bodyChunks) < contentLen and not self.stopEvent.is_set():
+                    try:
+                        chunk = rfile.read(contentLen - len(bodyChunks))
+                    except socket.timeout:
+                        if time.monotonic() >= idleDeadline:
+                            break
+                        continue
+                    if not chunk:
+                        break
+                    bodyChunks.extend(chunk)
+                if len(bodyChunks) < contentLen:
+                    break
+                bodyBytes = bytes(bodyChunks)
                 shouldClose = headers.get("connection", "").lower() == "close"
 
                 if not path.startswith("/mcp"):
@@ -361,10 +394,19 @@ class LocalHttpMcpServer:
         except (OSError, ValueError):
             pass
         finally:
+            if rfile is not None:
+                try:
+                    rfile.close()
+                except OSError:
+                    pass
             try:
                 conn.close()
             except OSError:
                 pass
+            curThread = threading.current_thread()
+            with self.connLock:
+                self.activeConns.discard(conn)
+                self.clientThreads.discard(curThread)
 
     def acceptLoop(self) -> None:
         assert self.listenSock is not None
@@ -381,6 +423,15 @@ class LocalHttpMcpServer:
                 name="agyMcpConn",
                 daemon=True,
             )
+            with self.connLock:
+                if self.stopEvent.is_set():
+                    try:
+                        conn.close()
+                    except OSError:
+                        pass
+                    break
+                self.activeConns.add(conn)
+                self.clientThreads.add(clientThread)
             clientThread.start()
 
     def start(self) -> str:
@@ -408,6 +459,26 @@ class LocalHttpMcpServer:
             except OSError:
                 pass
             self.listenSock = None
+        curThread = threading.current_thread()
         if self.acceptThread is not None:
-            self.acceptThread.join(timeout=3.0)
+            if self.acceptThread is not curThread:
+                self.acceptThread.join(timeout=3.0)
             self.acceptThread = None
+        with self.connLock:
+            connsSnapshot = list(self.activeConns)
+            threadsSnapshot = list(self.clientThreads)
+        for conn in connsSnapshot:
+            try:
+                conn.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+            try:
+                conn.close()
+            except OSError:
+                pass
+        for clientThread in threadsSnapshot:
+            if clientThread is not curThread and clientThread.is_alive():
+                clientThread.join(timeout=3.0)
+        with self.connLock:
+            self.activeConns.clear()
+            self.clientThreads.clear()

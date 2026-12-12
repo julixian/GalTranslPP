@@ -18,8 +18,8 @@ UpdateWidget::UpdateWidget(QWidget* parent)
 
     ElaText* updateTitle = new ElaText("v" + QString::fromUtf8(GPPVERSION) + " 更新", 15, this);
     QStringList updateList = {
-        "1. [GUI] 修复页面切换动画期间移除分类或项目可能导致崩溃或显示错误页面的问题。",
-        "2. 修复 AgyAgent 示例插件可能崩溃的问题。",
+        "1. 更新 AgyAgent 示例插件，修复在翻译结束时崩溃的 bug。",
+        "2. [GUI] 修复页面切换动画期间移除分类或项目可能导致崩溃或显示错误页面的问题。",
     };
 
     mainLayout->addWidget(updateTitle);

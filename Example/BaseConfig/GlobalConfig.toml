@@ -128,7 +128,7 @@ openMode = 1
 5 = 60
 
 [showDockWidget]
-337 = true
+338 = true
 
 [[popularCards]]
 cardFloatPixmap = ':/GPPGUI/Resource/images/IARC_7+.svg.png'

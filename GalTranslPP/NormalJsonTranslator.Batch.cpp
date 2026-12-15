@@ -228,7 +228,9 @@ bool NormalJsonTranslator::translateBatch(const fs::path& relInputPath, std::spa
         std::string systemPrompt = m_systemPrompt;
         std::string promptReq = m_userPrompt;
         // 普通 batch 的两种提示词共用批次占位符，使用副本避免改写下一批的模板。
+        const std::string relInputPathStr = wide2Ascii(relInputPath);
         for (std::string* prompt : {&systemPrompt, &promptReq}) {
+            replaceStrInplace(*prompt, "[CurrentFile]", relInputPathStr);
             replaceStrInplace(*prompt, "[Problem Description]", inputProblems.empty() ? "None" : inputProblems);
             replaceStrInplace(*prompt, "[RollingContext]", rollingContextValue);
             replaceStrInplace(*prompt, "[Input]", inputValue);

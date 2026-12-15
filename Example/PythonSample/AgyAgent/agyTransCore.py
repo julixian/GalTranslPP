@@ -504,6 +504,7 @@ class AgyPluginWorkspace:
         targetLang = str(self.translator.m_targetLang)
         replacements = {
             "[AgentCurrentFile]": relStr,
+            "[CurrentFile]": relStr,
             "[AgentChunkIdRange]": f"{int(pending[0].index)}-{int(pending[-1].index)}",
             "[TargetLang]": targetLang,
             "[AgentTargetLang]": targetLang,
@@ -563,6 +564,7 @@ class AgyPluginWorkspace:
         prompt = str(self.translator.m_userPrompt)
         targetLang = str(self.translator.m_targetLang)
         replacements = {
+            "[CurrentFile]": relStr,
             "[Problem Description]": problemText,
             "[RollingContext]": "None",
             "[Input]": inputBlock,

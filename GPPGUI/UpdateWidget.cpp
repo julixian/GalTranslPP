@@ -18,8 +18,7 @@ UpdateWidget::UpdateWidget(QWidget* parent)
 
     ElaText* updateTitle = new ElaText("v" + QString::fromUtf8(GPPVERSION) + " 更新", 15, this);
     QStringList updateList = {
-        "1. 更新 AgyAgent 示例插件，修复在翻译结束时崩溃的 bug。",
-        "2. [GUI] 修复页面切换动画期间移除分类或项目可能导致崩溃或显示错误页面的问题。",
+        "1. 普通批次翻译提示词（以及 AgyAgent 普通批次模式）新增支持 [CurrentFile] 占位符，自动替换为当前翻译文件的相对路径。",
     };
 
     mainLayout->addWidget(updateTitle);

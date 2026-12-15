@@ -413,10 +413,13 @@ std::string NormalJsonTranslatorTransAgent::buildUserPrompt(
     const json currentFileNote = loadFileNote(relInputPath);
     const std::string knownTerms = buildTermLedgerExcerpt(loadTermLedger(), inputBlock, rollingContext, currentFileNote);
     std::string prompt = m_agentUserPrompt;
-    replaceStrInplace(prompt, "[AgentCurrentFile]", wide2Ascii(relInputPath));
+    const std::string relInputPathStr = wide2Ascii(relInputPath);
+    replaceStrInplace(prompt, "[AgentCurrentFile]", relInputPathStr);
+    replaceStrInplace(prompt, "[CurrentFile]", relInputPathStr);
     replaceStrInplace(prompt, "[AgentChunkIdRange]", std::format("{}-{}", pending.front()->index, pending.back()->index));
     replaceStrInplace(prompt, "[TargetLang]", m_targetLang);
     replaceStrInplace(prompt, "[AgentTargetLang]", m_targetLang);
+    // TODO: 统一替换符
     replaceStrInplace(prompt, "[AgentProblemDescription]", inputProblems.empty() ? "None" : inputProblems);
     replaceStrInplace(prompt, "[AgentGlossary]", glossary.empty() ? "None" : glossary);
     replaceStrInplace(prompt, "[AgentKnownTerms]", knownTerms.empty() ? "None" : knownTerms);
